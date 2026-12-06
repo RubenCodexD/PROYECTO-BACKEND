@@ -33,6 +33,7 @@ Este repositorio contiene el **backend**: una API REST hecha con Node.js y Expre
 | **@supabase/supabase-js** | Cliente para consultar Supabase desde Node |
 | **jsonwebtoken (JWT)** | Crear y verificar los tokens de sesión |
 | **bcryptjs** | Cifrar las contraseñas antes de guardarlas |
+| **PL/pgSQL** | Funciones de la base de datos con transacciones para la regla de negocio |
 
 ## Estructura del proyecto
 
@@ -40,6 +41,7 @@ Este repositorio contiene el **backend**: una API REST hecha con Node.js y Expre
 package.json             # dependencias y scripts (npm run dev / npm start)
 .env.example             # plantilla de variables de entorno
 database/01_tablas.sql   # tablas, restricciones, RLS y permisos
+database/02_regla_negocio.sql  # funciones registrar_venta y registrar_entrada
 database/03_datos_prueba.sql   # usuarios, categorías y productos de ejemplo
 src/config.js            # lee las variables del .env
 src/db/supabase.js       # conexión con Supabase
@@ -106,6 +108,10 @@ Se crean con `database/03_datos_prueba.sql`. Las contraseñas se guardan cifrada
 | PUT | `/api/productos/:id` | admin | Editar producto (el stock no se edita a mano) |
 | DELETE | `/api/productos/:id` | admin | Eliminar (409 si ya tiene ventas) |
 | GET / POST / PUT / DELETE | `/api/categorias` | lectura ambos, escritura admin | CRUD de categorías |
+| POST | `/api/ventas` | ambos | Registrar una venta con varios productos |
+| GET | `/api/ventas` | ambos | Historial (el vendedor solo ve las suyas). Filtros `desde`, `hasta` |
+| GET | `/api/ventas/:id` | ambos | Detalle de una venta (403 si es de otro vendedor) |
+| GET / POST | `/api/entradas` | admin | Entradas de mercadería (suman stock) |
 
 ## Manejo de errores
 
@@ -120,6 +126,19 @@ Todas las respuestas de error tienen el formato `{ "error": "mensaje", "detalles
 | `409` | Conflicto: stock insuficiente, nombre duplicado, producto con ventas |
 | `500` | Error interno (se registra en la consola del servidor) |
 
+## Regla de negocio
+
+> **El stock nunca puede quedar negativo y cada venta descuenta stock de forma consistente: si falla el registro de la venta, el stock no cambia. Se alerta de los productos bajo el stock mínimo.**
+
+Cómo se resolvió:
+
+1. **Transacción atómica.** La venta se registra con la función de PostgreSQL `registrar_venta` (`database/02_regla_negocio.sql`), que el backend llama con `supabase.rpc(...)`. Toda la función es **una sola transacción**: crea la venta, inserta cada detalle y descuenta el stock. Si un producto no alcanza, lanza un error y PostgreSQL **deshace todo**.
+2. **Ventas al mismo tiempo.** Antes de descontar, la función bloquea la fila del producto con `SELECT ... FOR UPDATE`. Si dos vendedores venden el mismo producto a la vez, el segundo espera y luego ve el stock ya actualizado, así que nunca se vende más de lo que hay. Se bloquean en orden de `id` para evitar *deadlocks*.
+3. **Última barrera.** La columna `stock` tiene `CHECK (stock >= 0)`.
+4. **El precio lo pone el servidor.** El cliente solo envía `producto_id` y `cantidad`.
+5. **Trazabilidad.** El stock solo sube con una entrada de mercadería (`registrar_entrada`) y solo baja con una venta.
+6. **Alerta de stock bajo.** Un producto está en alerta cuando `stock <= stock_minimo` (`GET /api/productos/stock-bajo`).
+
 ## Seguridad
 
 - **RLS activado** en Supabase sin políticas: la clave pública no puede leer nada; solo el backend, con la clave secreta, accede a los datos.
@@ -127,6 +146,7 @@ Todas las respuestas de error tienen el formato `{ "error": "mensaje", "detalles
 - **JWT firmado** con `JWT_SECRET`: si alguien modifica el token (por ejemplo, el rol), la firma deja de coincidir y la API responde 401.
 - **Autorización por rol en el backend** (`permitirRoles('admin')`), no solo ocultando botones en el frontend.
 - **Validación en el backend** de todos los datos, aunque el frontend también valide: cualquiera puede llamar a la API sin la interfaz.
+- El vendedor se toma del token, no del body. Un vendedor que cambia el id en la URL de una venta ajena recibe 403.
 
 ## Bitácora de aportes (commits)
 
@@ -134,6 +154,7 @@ Todas las respuestas de error tienen el formato `{ "error": "mensaje", "detalles
 |---|---|---|---|---|
 | 1 | Ruben Mamani Estaca | Product Owner | Inicio del proyecto: `package.json`, dependencias, `.gitignore`, `.env.example` y este README | Node.js, npm, Express |
 | 2 | Cesar Quenallata Silvestre | Dev Backend A | Modelo de datos (tablas, restricciones, RLS), datos de prueba y conexión a Supabase | Supabase, PostgreSQL, supabase-js, dotenv |
-| 3 | Ruben Mamani Estaca | Product Owner | Manejo centralizado de errores y validaciones base | Express (middlewares) |
+| 3 | JRuben Mamani Estaca | Product Owner | Manejo centralizado de errores y validaciones base | Express (middlewares) |
 | 4 | Ruben Mamani Estaca | Product Owner | Login con JWT, cifrado de contraseñas y control de roles | jsonwebtoken, bcryptjs |
 | 5 | Cesar Quenallata Silvestre | Dev Backend A | CRUD de productos y categorías, alerta de stock bajo | Express Router, supabase-js |
+| 6 | Jhonathan Josue Cahuaya Mamani | Dev Backend B | Regla de negocio: ventas atómicas y entradas de mercadería | PL/pgSQL, transacciones, `FOR UPDATE` |
