@@ -154,7 +154,7 @@ Cómo se resolvió:
 |---|---|---|---|---|
 | 1 | Ruben Mamani Estaca | Product Owner | Inicio del proyecto: `package.json`, dependencias, `.gitignore`, `.env.example` y este README | Node.js, npm, Express |
 | 2 | Cesar Quenallata Silvestre | Dev Backend A | Modelo de datos (tablas, restricciones, RLS), datos de prueba y conexión a Supabase | Supabase, PostgreSQL, supabase-js, dotenv |
-| 3 | JRuben Mamani Estaca | Product Owner | Manejo centralizado de errores y validaciones base | Express (middlewares) |
+| 3 | Ruben Mamani Estaca | Product Owner | Manejo centralizado de errores y validaciones base | Express (middlewares) |
 | 4 | Ruben Mamani Estaca | Product Owner | Login con JWT, cifrado de contraseñas y control de roles | jsonwebtoken, bcryptjs |
 | 5 | Cesar Quenallata Silvestre | Dev Backend A | CRUD de productos y categorías, alerta de stock bajo | Express Router, supabase-js |
 | 6 | Jhonathan Josue Cahuaya Mamani | Dev Backend B | Regla de negocio: ventas atómicas y entradas de mercadería | PL/pgSQL, transacciones, `FOR UPDATE` |
