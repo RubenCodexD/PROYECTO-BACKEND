@@ -1,0 +1,1 @@
+# Gestor de Inventario para una Tienda — Backend
