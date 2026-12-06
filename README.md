@@ -31,6 +31,8 @@ Este repositorio contiene el **backend**: una API REST hecha con Node.js y Expre
 | **cors** | Permitir que el frontend (otro origen) llame a la API |
 | **Supabase (PostgreSQL)** | Base de datos en la nube |
 | **@supabase/supabase-js** | Cliente para consultar Supabase desde Node |
+| **jsonwebtoken (JWT)** | Crear y verificar los tokens de sesión |
+| **bcryptjs** | Cifrar las contraseñas antes de guardarlas |
 
 ## Estructura del proyecto
 
@@ -41,6 +43,11 @@ database/01_tablas.sql   # tablas, restricciones, RLS y permisos
 database/03_datos_prueba.sql   # usuarios, categorías y productos de ejemplo
 src/config.js            # lee las variables del .env
 src/db/supabase.js       # conexión con Supabase
+src/routes/              # endpoints de la API
+src/controllers/         # lógica de cada endpoint
+src/validators/          # validación de los datos recibidos
+src/middlewares/         # errores, verificarToken y permitirRoles
+src/utils/               # AppError y traducción de errores de la BD
 ```
 
 ## Instalación y ejecución
@@ -74,10 +81,52 @@ El archivo `.env` **nunca** se sube a GitHub (está en `.gitignore`).
 | `PORT` | Puerto del servidor | `3000` |
 | `SUPABASE_URL` | URL del proyecto de Supabase | `https://xxxx.supabase.co` |
 | `SUPABASE_KEY` | Clave **secreta** de Supabase (solo en el backend) | `sb_secret_...` |
+| `JWT_SECRET` | Texto secreto para firmar los tokens | texto largo aleatorio |
+| `JWT_EXPIRES_IN` | Duración de la sesión | `8h` |
+
+## Usuarios de prueba
+
+| Rol | Usuario | Contraseña | Qué puede hacer |
+|---|---|---|---|
+| Administrador | `admin` | `Admin123` | Todo: productos, categorías, entradas de mercadería, usuarios y ver todas las ventas |
+| Vendedor | `vendedor` | `Vendedor123` | Ver productos y alertas de stock, registrar ventas y ver **sus** ventas |
+
+Se crean con `database/03_datos_prueba.sql`. Las contraseñas se guardan cifradas con bcrypt. El administrador puede crear más vendedores desde la API (`POST /api/usuarios`) o desde la pantalla *Usuarios* del frontend.
+
+## Endpoints
+
+| Método | Ruta | Rol | Descripción |
+|---|---|---|---|
+| POST | `/api/auth/login` | público | Inicia sesión y devuelve `{ token, usuario }` |
+| GET | `/api/auth/perfil` | ambos | Datos del usuario del token |
+| GET | `/api/productos` | ambos | Lista (filtros `buscar`, `categoria_id`, `stock_bajo=true`) |
+| GET | `/api/productos/stock-bajo` | ambos | Productos con `stock <= stock_minimo` |
+| GET | `/api/productos/:id` | ambos | Un producto |
+| POST | `/api/productos` | admin | Crear producto |
+| PUT | `/api/productos/:id` | admin | Editar producto (el stock no se edita a mano) |
+| DELETE | `/api/productos/:id` | admin | Eliminar (409 si ya tiene ventas) |
+| GET / POST / PUT / DELETE | `/api/categorias` | lectura ambos, escritura admin | CRUD de categorías |
+
+## Manejo de errores
+
+Todas las respuestas de error tienen el formato `{ "error": "mensaje", "detalles": { "campo": "mensaje" } }`.
+
+| Código | Cuándo |
+|---|---|
+| `400` | Datos inválidos (con el detalle por campo) |
+| `401` | Sin token, token inválido o expirado |
+| `403` | El rol no tiene permiso |
+| `404` | El recurso no existe |
+| `409` | Conflicto: stock insuficiente, nombre duplicado, producto con ventas |
+| `500` | Error interno (se registra en la consola del servidor) |
 
 ## Seguridad
 
 - **RLS activado** en Supabase sin políticas: la clave pública no puede leer nada; solo el backend, con la clave secreta, accede a los datos.
+- Contraseñas cifradas con **bcrypt**; nunca se devuelven en la API.
+- **JWT firmado** con `JWT_SECRET`: si alguien modifica el token (por ejemplo, el rol), la firma deja de coincidir y la API responde 401.
+- **Autorización por rol en el backend** (`permitirRoles('admin')`), no solo ocultando botones en el frontend.
+- **Validación en el backend** de todos los datos, aunque el frontend también valide: cualquiera puede llamar a la API sin la interfaz.
 
 ## Bitácora de aportes (commits)
 
@@ -85,3 +134,6 @@ El archivo `.env` **nunca** se sube a GitHub (está en `.gitignore`).
 |---|---|---|---|---|
 | 1 | Ruben Mamani Estaca | Product Owner | Inicio del proyecto: `package.json`, dependencias, `.gitignore`, `.env.example` y este README | Node.js, npm, Express |
 | 2 | Cesar Quenallata Silvestre | Dev Backend A | Modelo de datos (tablas, restricciones, RLS), datos de prueba y conexión a Supabase | Supabase, PostgreSQL, supabase-js, dotenv |
+| 3 | Jhonathan Josue Cahuaya Mamani | Dev Backend B | Manejo centralizado de errores y validaciones base | Express (middlewares) |
+| 4 | Jhonathan Josue Cahuaya Mamani | Dev Backend B | Login con JWT, cifrado de contraseñas y control de roles | jsonwebtoken, bcryptjs |
+| 5 | Cesar Quenallata Silvestre | Dev Backend A | CRUD de productos y categorías, alerta de stock bajo | Express Router, supabase-js |
