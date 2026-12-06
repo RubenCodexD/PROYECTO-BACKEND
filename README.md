@@ -134,6 +134,6 @@ Todas las respuestas de error tienen el formato `{ "error": "mensaje", "detalles
 |---|---|---|---|---|
 | 1 | Ruben Mamani Estaca | Product Owner | Inicio del proyecto: `package.json`, dependencias, `.gitignore`, `.env.example` y este README | Node.js, npm, Express |
 | 2 | Cesar Quenallata Silvestre | Dev Backend A | Modelo de datos (tablas, restricciones, RLS), datos de prueba y conexión a Supabase | Supabase, PostgreSQL, supabase-js, dotenv |
-| 3 | Ruben Mamani Estaca | Dev Backend B | Manejo centralizado de errores y validaciones base | Express (middlewares) |
-| 4 | Ruben Mamani Estaca | Dev Backend B | Login con JWT, cifrado de contraseñas y control de roles | jsonwebtoken, bcryptjs |
+| 3 | Ruben Mamani Estaca | Product Owner | Manejo centralizado de errores y validaciones base | Express (middlewares) |
+| 4 | Ruben Mamani Estaca | Product Owner | Login con JWT, cifrado de contraseñas y control de roles | jsonwebtoken, bcryptjs |
 | 5 | Cesar Quenallata Silvestre | Dev Backend A | CRUD de productos y categorías, alerta de stock bajo | Express Router, supabase-js |
