@@ -99,6 +99,13 @@ Se crean con `database/03_datos_prueba.sql`. Las contraseñas se guardan cifrada
 |---|---|---|---|
 | POST | `/api/auth/login` | público | Inicia sesión y devuelve `{ token, usuario }` |
 | GET | `/api/auth/perfil` | ambos | Datos del usuario del token |
+| GET | `/api/productos` | ambos | Lista (filtros `buscar`, `categoria_id`, `stock_bajo=true`) |
+| GET | `/api/productos/stock-bajo` | ambos | Productos con `stock <= stock_minimo` |
+| GET | `/api/productos/:id` | ambos | Un producto |
+| POST | `/api/productos` | admin | Crear producto |
+| PUT | `/api/productos/:id` | admin | Editar producto (el stock no se edita a mano) |
+| DELETE | `/api/productos/:id` | admin | Eliminar (409 si ya tiene ventas) |
+| GET / POST / PUT / DELETE | `/api/categorias` | lectura ambos, escritura admin | CRUD de categorías |
 
 ## Manejo de errores
 
@@ -129,3 +136,4 @@ Todas las respuestas de error tienen el formato `{ "error": "mensaje", "detalles
 | 2 | Cesar Quenallata Silvestre | Dev Backend A | Modelo de datos (tablas, restricciones, RLS), datos de prueba y conexión a Supabase | Supabase, PostgreSQL, supabase-js, dotenv |
 | 3 | Ruben Mamani Estaca | Product Owner | Manejo centralizado de errores y validaciones base | Express (middlewares) |
 | 4 | Ruben Mamani Estaca | Product Owner | Login con JWT, cifrado de contraseñas y control de roles | jsonwebtoken, bcryptjs |
+| 5 | Cesar Quenallata Silvestre | Dev Backend A | CRUD de productos y categorías, alerta de stock bajo | Express Router, supabase-js |
