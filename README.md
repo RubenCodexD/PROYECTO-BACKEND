@@ -181,3 +181,32 @@ Cómo se resolvió:
 | 6 | Jhonathan Josue Cahuaya Mamani | Dev Backend B | Regla de negocio: ventas atómicas y entradas de mercadería | PL/pgSQL, transacciones, `FOR UPDATE` |
 | 7 | Jhonathan Josue Cahuaya Mamani | Dev Backend B | Usuarios, reportes del panel y servidor principal (`app.js`) | Express, cors |
 | 8 | Ruben Mamani Estaca | Product Owner | Product backlog y archivo de pruebas de la API | Scrum, REST Client |
+| 9 | Maria Yuliana Flores Callari | Dev Frontend B | Revisión final y cierre del README | Markdown |
+
+---
+
+## GRUPO TECNOLOGÍAS EMERGENTES I
+
+**Paralelo:** 6to "C"
+
+**Integrantes:**
+
+1.- Ruben Mamani Estaca — Líder (Product Owner)<br>
+CI: 10071551<br>
+RU: 200075669
+
+2.- Jhonathan Josue Cahuaya Mamani — Dev Backend B<br>
+CI: 11074983<br>
+RU: 200088053
+
+3.- Cesar Quenallata Silvestre — Dev Backend A<br>
+CI: 12514849<br>
+RU: 200088187
+
+4.- Maria Yuliana Flores Callari — Dev Frontend B<br>
+CI: 14591286<br>
+RU: 200088217
+
+5.- Brayan Chejo Larico — Dev Frontend A<br>
+CI: 13676942<br>
+RU: 200091127
