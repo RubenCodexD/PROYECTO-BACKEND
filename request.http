@@ -1,0 +1,173 @@
+### Pruebas de la API (extension REST Client de VS Code, o copiar a Postman)
+@url = http://localhost:3000/api
+# Despues de hacer login, pega aqui el token recibido
+@token = PEGA_AQUI_EL_TOKEN
+
+### Salud del servidor
+GET {{url}}/health
+
+### Login administrador
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "Admin123"
+}
+
+### Login vendedor
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "vendedor",
+  "password": "Vendedor123"
+}
+
+### Perfil del usuario logueado
+GET {{url}}/auth/perfil
+Authorization: Bearer {{token}}
+
+### Listar productos
+GET {{url}}/productos
+Authorization: Bearer {{token}}
+
+### Buscar productos
+GET {{url}}/productos?buscar=coca
+Authorization: Bearer {{token}}
+
+### Productos con stock bajo
+GET {{url}}/productos/stock-bajo
+Authorization: Bearer {{token}}
+
+### Obtener un producto
+GET {{url}}/productos/1
+Authorization: Bearer {{token}}
+
+### Crear producto (admin)
+POST {{url}}/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Pepsi 2L",
+  "descripcion": "Botella desechable",
+  "precio": 11.5,
+  "stock": 20,
+  "stock_minimo": 5,
+  "categoria_id": 1
+}
+
+### Producto invalido -> 400 con detalles por campo
+POST {{url}}/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "",
+  "precio": -5,
+  "stock": -1,
+  "stock_minimo": 2
+}
+
+### Actualizar producto (admin) - el stock no se envia
+PUT {{url}}/productos/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Coca Cola 2L",
+  "descripcion": "Botella retornable",
+  "precio": 13,
+  "stock_minimo": 10,
+  "categoria_id": 1
+}
+
+### Eliminar producto (admin)
+DELETE {{url}}/productos/14
+Authorization: Bearer {{token}}
+
+### Registrar venta con varios productos
+POST {{url}}/ventas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "items": [
+    { "producto_id": 1, "cantidad": 2 },
+    { "producto_id": 4, "cantidad": 3 }
+  ]
+}
+
+### Venta que supera el stock -> 409 y NO cambia ningun stock
+POST {{url}}/ventas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "items": [
+    { "producto_id": 1, "cantidad": 1 },
+    { "producto_id": 3, "cantidad": 999 }
+  ]
+}
+
+### Historial de ventas (vendedor: solo las suyas)
+GET {{url}}/ventas
+Authorization: Bearer {{token}}
+
+### Detalle de una venta
+GET {{url}}/ventas/1
+Authorization: Bearer {{token}}
+
+### Registrar entrada de mercaderia (admin)
+POST {{url}}/entradas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "producto_id": 3,
+  "cantidad": 24,
+  "costo_unitario": 6.5,
+  "proveedor": "Distribuidora Andina"
+}
+
+### Historial de entradas (admin)
+GET {{url}}/entradas
+Authorization: Bearer {{token}}
+
+### Categorias
+GET {{url}}/categorias
+Authorization: Bearer {{token}}
+
+### Crear categoria (admin)
+POST {{url}}/categorias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Panaderia",
+  "descripcion": "Pan y masas"
+}
+
+### Usuarios (admin)
+GET {{url}}/usuarios
+Authorization: Bearer {{token}}
+
+### Crear vendedor (admin)
+POST {{url}}/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Maria Lopez",
+  "username": "maria",
+  "password": "Maria123",
+  "rol": "vendedor"
+}
+
+### Resumen para el panel
+GET {{url}}/reportes/resumen
+Authorization: Bearer {{token}}
+
+### Sin token -> 401
+GET {{url}}/productos
