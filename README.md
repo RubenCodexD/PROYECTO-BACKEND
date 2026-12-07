@@ -51,6 +51,8 @@ src/controllers/         # lógica de cada endpoint
 src/validators/          # validación de los datos recibidos
 src/middlewares/         # errores, verificarToken y permitirRoles
 src/utils/               # AppError y traducción de errores de la BD
+docs/BACKLOG.md          # product backlog (Scrum)
+request.http             # pruebas de todos los endpoints
 ```
 
 Flujo de una petición: `ruta → verificarToken → permitirRoles → controlador → validador → Supabase → respuesta JSON`. Si algo falla, el error llega al middleware `manejadorErrores`, que responde siempre con `{ "error": "mensaje", "detalles": {...} }`.
@@ -162,6 +164,11 @@ Cómo se resolvió:
 - **Validación en el backend** de todos los datos, aunque el frontend también valide: cualquiera puede llamar a la API sin la interfaz.
 - El vendedor se toma del token, no del body. Un vendedor que cambia el id en la URL de una venta ajena recibe 403.
 
+## Pruebas y documentación Scrum
+
+- `request.http`: ejemplos de todas las peticiones (extensión *REST Client* de VS Code, o copiarlas a Postman). Primero hacer login y pegar el token en la variable `@token`.
+- `docs/BACKLOG.md`: product backlog con historias de usuario, prioridades (MoSCoW), responsables y sprints.
+
 ## Bitácora de aportes (commits)
 
 | # | Integrante | Rol | Qué se subió | Tecnologías |
@@ -173,3 +180,4 @@ Cómo se resolvió:
 | 5 | Cesar Quenallata Silvestre | Dev Backend A | CRUD de productos y categorías, alerta de stock bajo | Express Router, supabase-js |
 | 6 | Jhonathan Josue Cahuaya Mamani | Dev Backend B | Regla de negocio: ventas atómicas y entradas de mercadería | PL/pgSQL, transacciones, `FOR UPDATE` |
 | 7 | Jhonathan Josue Cahuaya Mamani | Dev Backend B | Usuarios, reportes del panel y servidor principal (`app.js`) | Express, cors |
+| 8 | Ruben Mamani Estaca | Product Owner | Product backlog y archivo de pruebas de la API | Scrum, REST Client |
