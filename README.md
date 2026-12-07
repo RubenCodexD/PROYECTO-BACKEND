@@ -45,12 +45,15 @@ database/02_regla_negocio.sql  # funciones registrar_venta y registrar_entrada
 database/03_datos_prueba.sql   # usuarios, categorías y productos de ejemplo
 src/config.js            # lee las variables del .env
 src/db/supabase.js       # conexión con Supabase
+src/app.js               # servidor Express: middlewares y rutas
 src/routes/              # endpoints de la API
 src/controllers/         # lógica de cada endpoint
 src/validators/          # validación de los datos recibidos
 src/middlewares/         # errores, verificarToken y permitirRoles
 src/utils/               # AppError y traducción de errores de la BD
 ```
+
+Flujo de una petición: `ruta → verificarToken → permitirRoles → controlador → validador → Supabase → respuesta JSON`. Si algo falla, el error llega al middleware `manejadorErrores`, que responde siempre con `{ "error": "mensaje", "detalles": {...} }`.
 
 ## Instalación y ejecución
 
@@ -74,6 +77,13 @@ npm install
 3. En **Project Settings** copiar la **Project URL** y la clave **secreta** (`sb_secret_...` o `service_role`).
 4. Crear el archivo `.env` copiando `.env.example` y completar los valores (ver *Variables de entorno*).
 
+### Ejecutar
+```bash
+npm run dev      # desarrollo (se reinicia al guardar cambios)
+npm start        # producción
+```
+La API queda en `http://localhost:3000`. Comprobar con `GET http://localhost:3000/api/health`.
+
 ## Variables de entorno
 
 El archivo `.env` **nunca** se sube a GitHub (está en `.gitignore`).
@@ -85,6 +95,7 @@ El archivo `.env` **nunca** se sube a GitHub (está en `.gitignore`).
 | `SUPABASE_KEY` | Clave **secreta** de Supabase (solo en el backend) | `sb_secret_...` |
 | `JWT_SECRET` | Texto secreto para firmar los tokens | texto largo aleatorio |
 | `JWT_EXPIRES_IN` | Duración de la sesión | `8h` |
+| `FRONTEND_URL` | Origen(es) permitido(s) por CORS, separados por coma | `http://localhost:5173` |
 
 ## Usuarios de prueba
 
@@ -112,6 +123,9 @@ Se crean con `database/03_datos_prueba.sql`. Las contraseñas se guardan cifrada
 | GET | `/api/ventas` | ambos | Historial (el vendedor solo ve las suyas). Filtros `desde`, `hasta` |
 | GET | `/api/ventas/:id` | ambos | Detalle de una venta (403 si es de otro vendedor) |
 | GET / POST | `/api/entradas` | admin | Entradas de mercadería (suman stock) |
+| GET / POST / PATCH | `/api/usuarios` | admin | Gestión de usuarios |
+| GET | `/api/reportes/resumen` | ambos | Datos del panel de inicio |
+| GET | `/api/health` | público | Comprobar que el servidor funciona |
 
 ## Manejo de errores
 
@@ -158,3 +172,4 @@ Cómo se resolvió:
 | 4 | Ruben Mamani Estaca | Product Owner | Login con JWT, cifrado de contraseñas y control de roles | jsonwebtoken, bcryptjs |
 | 5 | Cesar Quenallata Silvestre | Dev Backend A | CRUD de productos y categorías, alerta de stock bajo | Express Router, supabase-js |
 | 6 | Jhonathan Josue Cahuaya Mamani | Dev Backend B | Regla de negocio: ventas atómicas y entradas de mercadería | PL/pgSQL, transacciones, `FOR UPDATE` |
+| 7 | Jhonathan Josue Cahuaya Mamani | Dev Backend B | Usuarios, reportes del panel y servidor principal (`app.js`) | Express, cors |
