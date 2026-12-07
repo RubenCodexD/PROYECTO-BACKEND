@@ -1,6 +1,6 @@
 -- =====================================================================
 --  GESTOR DE INVENTARIO - Paso 3 de 3: DATOS DE PRUEBA
---  Ejecutar DESPUES de 02_regla_negocio.sql
+--  Ejecutar DESPUES de regla_negocio.sql
 --  Usuarios de prueba:
 --    admin    / Admin123     (rol admin)
 --    vendedor / Vendedor123  (rol vendedor)

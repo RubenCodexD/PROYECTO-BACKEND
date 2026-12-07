@@ -7,13 +7,13 @@
 //
 // Los codigos 'IV400', 'IV404', 'IV409' son NUESTROS: los lanzan las
 // funciones registrar_venta y registrar_entrada de
-// database/02_regla_negocio.sql con:  raise exception '...' using errcode = 'IV409';
+// database/regla_negocio.sql con:  raise exception '...' using errcode = 'IV409';
 // =====================================================================
 import { AppError } from './AppError.js';
 
 export const errorDeSupabase = (error) => {
   switch (error.code) {
-    // ---- Errores propios de la regla de negocio (02_regla_negocio.sql) ----
+    // ---- Errores propios de la regla de negocio (regla_negocio.sql) ----
     case 'IV400': // datos invalidos (venta vacia, cantidad <= 0)
       return new AppError(400, error.message);
     case 'IV404': // el producto no existe

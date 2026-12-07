@@ -6,7 +6,7 @@
 //   GET  /api/entradas -> listarEntradas (historial)
 // Lo llama el frontend desde: src/api/entradas.js (pantalla Entradas.jsx)
 // Tablas de la BD: ENTRADAS, PRODUCTOS
-// Funcion de la BD: registrar_entrada (database/02_regla_negocio.sql)
+// Funcion de la BD: registrar_entrada (database/regla_negocio.sql)
 // =====================================================================
 import { supabase } from '../db/supabase.js';
 import { verificar } from '../utils/erroresSupabase.js';
