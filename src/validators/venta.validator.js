@@ -10,7 +10,7 @@
 // la peticion. Tampoco envia el vendedor: sale del token (req.usuario.id).
 //
 // Aqui solo validamos el FORMATO. Que haya stock suficiente lo verifica la
-// base de datos (02_regla_negocio.sql), porque solo ahi se puede hacer de
+// base de datos (regla_negocio.sql), porque solo ahi se puede hacer de
 // forma segura cuando hay varias ventas al mismo tiempo.
 // =====================================================================
 import { esEntero, lanzarSiHayErrores } from './comunes.js';

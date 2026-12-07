@@ -8,7 +8,7 @@
 // Lo llama el frontend desde: src/api/ventas.js
 //   (pantallas NuevaVenta.jsx, Ventas.jsx, VentaDetalle.jsx)
 // Tablas de la BD: VENTAS, DETALLE_VENTAS, PRODUCTOS, USUARIOS
-// Funcion de la BD: registrar_venta (database/02_regla_negocio.sql)
+// Funcion de la BD: registrar_venta (database/regla_negocio.sql)
 // =====================================================================
 import { supabase } from '../db/supabase.js';
 import { AppError } from '../utils/AppError.js';

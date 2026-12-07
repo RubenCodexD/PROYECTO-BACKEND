@@ -40,9 +40,9 @@ Este repositorio contiene el **backend**: una API REST hecha con Node.js y Expre
 ```
 package.json             # dependencias y scripts (npm run dev / npm start)
 .env.example             # plantilla de variables de entorno
-database/01_tablas.sql   # tablas, restricciones, RLS y permisos
-database/02_regla_negocio.sql  # funciones registrar_venta y registrar_entrada
-database/03_datos_prueba.sql   # usuarios, categorías y productos de ejemplo
+database/tablas.sql   # tablas, restricciones, RLS y permisos
+database/regla_negocio.sql  # funciones registrar_venta y registrar_entrada
+database/datos_prueba.sql   # usuarios, categorías y productos de ejemplo
 src/config.js            # lee las variables del .env
 src/db/supabase.js       # conexión con Supabase
 src/app.js               # servidor Express: middlewares y rutas
@@ -73,9 +73,9 @@ npm install
 ### Crear la base de datos en Supabase
 1. Crear un proyecto en Supabase (región *Americas*, con *Enable Data API* activado).
 2. Ir a **SQL Editor → New query** y ejecutar, uno por uno y en este orden:
-   1. `database/01_tablas.sql`
-   2. `database/02_regla_negocio.sql`
-   3. `database/03_datos_prueba.sql`
+   1. `database/tablas.sql`
+   2. `database/regla_negocio.sql`
+   3. `database/datos_prueba.sql`
 3. En **Project Settings** copiar la **Project URL** y la clave **secreta** (`sb_secret_...` o `service_role`).
 4. Crear el archivo `.env` copiando `.env.example` y completar los valores (ver *Variables de entorno*).
 
@@ -106,7 +106,7 @@ El archivo `.env` **nunca** se sube a GitHub (está en `.gitignore`).
 | Administrador | `admin` | `Admin123` | Todo: productos, categorías, entradas de mercadería, usuarios y ver todas las ventas |
 | Vendedor | `vendedor` | `Vendedor123` | Ver productos y alertas de stock, registrar ventas y ver **sus** ventas |
 
-Se crean con `database/03_datos_prueba.sql`. Las contraseñas se guardan cifradas con bcrypt. El administrador puede crear más vendedores desde la API (`POST /api/usuarios`) o desde la pantalla *Usuarios* del frontend.
+Se crean con `database/datos_prueba.sql`. Las contraseñas se guardan cifradas con bcrypt. El administrador puede crear más vendedores desde la API (`POST /api/usuarios`) o desde la pantalla *Usuarios* del frontend.
 
 ## Endpoints
 
@@ -148,7 +148,7 @@ Todas las respuestas de error tienen el formato `{ "error": "mensaje", "detalles
 
 Cómo se resolvió:
 
-1. **Transacción atómica.** La venta se registra con la función de PostgreSQL `registrar_venta` (`database/02_regla_negocio.sql`), que el backend llama con `supabase.rpc(...)`. Toda la función es **una sola transacción**: crea la venta, inserta cada detalle y descuenta el stock. Si un producto no alcanza, lanza un error y PostgreSQL **deshace todo**.
+1. **Transacción atómica.** La venta se registra con la función de PostgreSQL `registrar_venta` (`database/regla_negocio.sql`), que el backend llama con `supabase.rpc(...)`. Toda la función es **una sola transacción**: crea la venta, inserta cada detalle y descuenta el stock. Si un producto no alcanza, lanza un error y PostgreSQL **deshace todo**.
 2. **Ventas al mismo tiempo.** Antes de descontar, la función bloquea la fila del producto con `SELECT ... FOR UPDATE`. Si dos vendedores venden el mismo producto a la vez, el segundo espera y luego ve el stock ya actualizado, así que nunca se vende más de lo que hay. Se bloquean en orden de `id` para evitar *deadlocks*.
 3. **Última barrera.** La columna `stock` tiene `CHECK (stock >= 0)`.
 4. **El precio lo pone el servidor.** El cliente solo envía `producto_id` y `cantidad`.

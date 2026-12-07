@@ -1,7 +1,7 @@
 -- =====================================================================
 --  GESTOR DE INVENTARIO PARA UNA TIENDA - Paso 1 de 3: TABLAS
 --  Ejecutar en: Supabase > SQL Editor > New query > Run
---  Orden: 01_tablas.sql -> 02_regla_negocio.sql -> 03_datos_prueba.sql
+--  Orden: tablas.sql -> regla_negocio.sql -> datos_prueba.sql
 --
 --  Motor: PostgreSQL (Supabase). Diferencias con Oracle (clase de BD):
 --    Oracle                      PostgreSQL (este script)
